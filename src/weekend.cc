@@ -26,6 +26,12 @@ int main() {
   cam.image_width = 400;
   cam.samples_per_pixel = 100;
   cam.max_ray_depth = 50;
+
+  cam.vfov = 20;
+  cam.look_from = Point3(-2, 2, 1);
+  cam.look_at = Point3(0, 0, -1);
+  cam.v_up = Vec3(0, 1, 0);
+
   cam.Render(world);
 
   return 0;

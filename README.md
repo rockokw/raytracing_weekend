@@ -56,7 +56,7 @@ Anti-aliasing | Diffuse materials
 ![Shiny metal](./images/07a_shiny_metal.png) | ![Fuzzy metal](./images/07b_fuzzy_metal.png)
 Shiny metal | Fuzzy metal
 
-|  |
-|:--:|
-![Dielectric material](./images/08_dielectric.png)
-Dielectric material
+|  |  |
+|:--:|:--:|
+![Dielectric material](./images/08_dielectric.png) | ![Alternate viewpoint](./images/09_camera.png)
+Dielectric material | Alternate viewpoint

@@ -16,6 +16,14 @@ class Camera {
 
   int max_ray_depth = 10;  // Maximum number of ray bounces into scene
 
+  double vfov = 90;  // Vertical view angle (field of view), in degrees
+
+  Point3 look_from = Point3(0, 0, 0);  // Point camera is looking from
+
+  Point3 look_at = Point3(0, 0, -1);  // Point camera is looking at
+
+  Vec3 v_up = Vec3(0, 1, 0);  // Camera-relative up direction
+
   void Render(const Hittable& world) {
     Initialize();
 
@@ -51,30 +59,39 @@ class Camera {
 
   Vec3 pixel_delta_v_;  // Offset of pixel below
 
+  Vec3 u_, v_, w_;  // Camera frame basis vectors
+
   void Initialize() {
     // Determine image height based on aspect ratio, with a min of 1.
     image_height_ = max(1, static_cast<int>(image_width / aspect_ratio));
 
     pixel_samples_scale_ = 1.0 / samples_per_pixel;
 
-    center_ = Point3(0, 0, 0);
+    center_ = look_from;
 
     // Viewport dimensions
-    auto focal_length = 1.0;
-    auto viewport_height = 2.0;
+    auto focal_length = (look_from - look_at).Length();
+    auto theta = DegreesToRadians(vfov);
+    auto h = std::tan(theta / 2);
+    auto viewport_height = 2 * h * focal_length;
     auto viewport_width =
         viewport_height * (static_cast<double>(image_width) / image_height_);
 
+    // Calculate the basis vectors for the camera coordinate frame.
+    w_ = UnitVector(look_from - look_at);
+    u_ = UnitVector(Cross(v_up, w_));
+    v_ = Cross(w_, u_);
+
     // Calculate horizontal and vertical viewport vectors.
-    auto viewport_u = Vec3(viewport_width, 0, 0);
-    auto viewport_v = Vec3(0, -viewport_height, 0);
+    auto viewport_u = viewport_width * u_;    // Vector across horizontal edge
+    auto viewport_v = viewport_height * -v_;  // Vector across vertical edge
 
     pixel_delta_u_ = viewport_u / image_width;
     pixel_delta_v_ = viewport_v / image_height_;
 
     // Calculate viewport coordinates.
     auto viewport_upper_left =
-        center_ - Vec3(0, 0, focal_length) - viewport_u / 2 - viewport_v / 2;
+        center_ - (focal_length * w_) - viewport_u / 2 - viewport_v / 2;
     pixel00_loc_ = viewport_upper_left;
   }
 
