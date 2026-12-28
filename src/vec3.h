@@ -98,6 +98,16 @@ inline Vec3 Cross(const Vec3 &u, const Vec3 &v) {
 
 inline Vec3 UnitVector(const Vec3 &u) { return u / u.Length(); }
 
+inline Vec3 RandomInUnitDisk() {
+  // Generate a random point in a unit disk using rejection sampling.
+  while (true) {
+    Vec3 p = Vec3(random_double(-1, 1), random_double(-1, 1), 0);
+    if (p.LengthSquared() < 1) {
+      return p;
+    }
+  }
+}
+
 inline Vec3 RandomUnitVector() {
   // Generate a unit vector using rejection sampling.
   while (true) {

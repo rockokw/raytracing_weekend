@@ -32,6 +32,9 @@ int main() {
   cam.look_at = Point3(0, 0, -1);
   cam.v_up = Vec3(0, 1, 0);
 
+  cam.defocus_angle = 10.0;
+  cam.focus_distance = 3.4;
+
   cam.Render(world);
 
   return 0;

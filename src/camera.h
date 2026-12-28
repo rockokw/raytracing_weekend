@@ -24,6 +24,10 @@ class Camera {
 
   Vec3 v_up = Vec3(0, 1, 0);  // Camera-relative up direction
 
+  double defocus_angle = 0;  // Variation angle of rays through each pixel
+
+  double focus_distance = 10;  // Distance from camera center to focus plane
+
   void Render(const Hittable& world) {
     Initialize();
 
@@ -61,6 +65,10 @@ class Camera {
 
   Vec3 u_, v_, w_;  // Camera frame basis vectors
 
+  Vec3 defocus_disk_u_;  // Defocus disk horizontal radius
+
+  Vec3 defocus_disk_v_;  // Defocus disk vertical radius
+
   void Initialize() {
     // Determine image height based on aspect ratio, with a min of 1.
     image_height_ = max(1, static_cast<int>(image_width / aspect_ratio));
@@ -70,10 +78,9 @@ class Camera {
     center_ = look_from;
 
     // Viewport dimensions
-    auto focal_length = (look_from - look_at).Length();
     auto theta = DegreesToRadians(vfov);
     auto h = std::tan(theta / 2);
-    auto viewport_height = 2 * h * focal_length;
+    auto viewport_height = 2 * h * focus_distance;
     auto viewport_width =
         viewport_height * (static_cast<double>(image_width) / image_height_);
 
@@ -91,8 +98,14 @@ class Camera {
 
     // Calculate viewport coordinates.
     auto viewport_upper_left =
-        center_ - (focal_length * w_) - viewport_u / 2 - viewport_v / 2;
+        center_ - (focus_distance * w_) - viewport_u / 2 - viewport_v / 2;
     pixel00_loc_ = viewport_upper_left;
+
+    // Calculate the camera defocus disk basis vectors.
+    double defocus_radius =
+        focus_distance * std::tan(DegreesToRadians(defocus_angle / 2));
+    defocus_disk_u_ = u_ * defocus_radius;
+    defocus_disk_v_ = v_ * defocus_radius;
   }
 
   Vec3 SampleSquare() const {
@@ -102,15 +115,21 @@ class Camera {
   }
 
   Ray GetRay(int col, int row) const {
-    // Construct a camera ray originating from the origin (camera center) and
-    // directed at a randomly sampled point around the pixel location col, row.
+    // Construct a camera ray originating from the defocus disk and directed
+    // at a randomly sampled point around the pixel location col, row.
     auto offset = SampleSquare();
     auto pixel_sample = pixel00_loc_ + ((col + offset.x()) * pixel_delta_u_) +
                         ((row + offset.y()) * pixel_delta_v_);
 
-    auto ray_origin = center_;
+    auto ray_origin = (defocus_angle <= 0) ? center_ : DefocusDiskSample();
     auto ray_direction = pixel_sample - ray_origin;
     return Ray(ray_origin, ray_direction);
+  }
+
+  Point3 DefocusDiskSample() const {
+    // Returns a random point in the camera defocus disk.
+    Vec3 p = RandomInUnitDisk();
+    return center_ + (p[0] * defocus_disk_u_) + (p[1] * defocus_disk_v_);
   }
 
   Color RayColor(const Ray& r, const int depth, const Hittable& world) const {
