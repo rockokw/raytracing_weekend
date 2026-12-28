@@ -61,7 +61,12 @@ Shiny metal | Fuzzy metal
 ![Dielectric material](./images/08_dielectric.png) | ![Alternate viewpoint](./images/09_camera.png)
 Dielectric material | Alternate viewpoint
 
+|  |  |
+|:--:|:--:|
+![Defocus blur (depth of field)](./images/10_defocus_blur.png) | ![Setting the stage](./images/11_finale_large_spheres.png)
+Defocus blur (depth of field) | Setting the stage
+
 |  |
 |:--:|
-![Defocus blur (depth of field)](./images/10_defocus_blur.png) |
-Defocus blur (depth of field) |
+![Final scene](./images/12_finale.png)
+Final scene
