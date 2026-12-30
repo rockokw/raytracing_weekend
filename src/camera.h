@@ -123,7 +123,9 @@ class Camera {
 
     Vec3 ray_origin = (defocus_angle <= 0) ? center_ : DefocusDiskSample();
     Vec3 ray_direction = pixel_sample - ray_origin;
-    return Ray(ray_origin, ray_direction);
+
+    double ray_time = random_double();
+    return Ray(ray_origin, ray_direction, ray_time);
   }
 
   Point3 DefocusDiskSample() const {

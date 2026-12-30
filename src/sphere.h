@@ -6,11 +6,22 @@
 
 class Sphere : public Hittable {
  public:
-  Sphere(const Point3& center, double radius, shared_ptr<Material> mat)
-      : center_(center), radius_(std::fmax(0, radius)), mat_(mat) {}
+  // Stationary Sphere
+  Sphere(const Point3& static_center, double radius, shared_ptr<Material> mat)
+      : center_(static_center, Vec3(0, 0, 0)),
+        radius_(std::fmax(0, radius)),
+        material_(mat) {}
+
+  // Moving Sphere
+  Sphere(const Point3& center1, const Point3& center2, double radius,
+         shared_ptr<Material> mat)
+      : center_(center1, center2 - center1),
+        radius_(std::fmax(0, radius)),
+        material_(mat) {}
 
   bool Hit(const Ray& r, Interval ray_t, HitRecord& rec) const override {
-    Vec3 oc = center_ - r.origin();
+    Point3 current_center = center_.At(r.time());
+    Vec3 oc = current_center - r.origin();
     double a = r.direction().LengthSquared();
     double h = Dot(r.direction(), oc);
     double c = oc.LengthSquared() - radius_ * radius_;
@@ -33,20 +44,19 @@ class Sphere : public Hittable {
 
     rec.t = root;
     rec.p = r.At(rec.t);
-    rec.normal = (rec.p - center_) / radius_;
-    Vec3 outward_normal = (rec.p - center_) / radius_;
+    Vec3 outward_normal = (rec.p - current_center) / radius_;
     rec.SetFaceNormal(r, outward_normal);
-    rec.mat = mat_;
+    rec.mat = material_;
 
     return true;
   }
 
  private:
-  Point3 center_;
+  Ray center_;
 
   double radius_;
 
-  shared_ptr<Material> mat_;
+  shared_ptr<Material> material_;
 };
 
 #endif

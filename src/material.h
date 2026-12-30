@@ -26,7 +26,7 @@ class Lambertian : public Material {
     // Catch degenerate scatter directions.
     if (scatter_direction.NearZero()) scatter_direction = rec.normal;
 
-    scattered = Ray(rec.p, scatter_direction);
+    scattered = Ray(rec.p, scatter_direction, r_in.time());
     attentuation = albedo_;
     return true;
   }
@@ -44,7 +44,7 @@ class Metal : public Material {
                Ray& scattered) const override {
     Vec3 reflected = Reflect(r_in.direction(), rec.normal);
     reflected = UnitVector(reflected) + (fuzz_ * RandomUnitVector());
-    scattered = Ray(rec.p, reflected);
+    scattered = Ray(rec.p, reflected, r_in.time());
     attenutation = albedo_;
     return (Dot(scattered.direction(), rec.normal) > 0);
   }
@@ -77,7 +77,7 @@ class Dielectric : public Material {
       direction = Refract(unit_direction, rec.normal, ri);
     }
 
-    scattered = Ray(rec.p, direction);
+    scattered = Ray(rec.p, direction, r_in.time());
     return true;
   }
 
