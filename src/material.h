@@ -21,7 +21,7 @@ class Lambertian : public Material {
 
   bool Scatter([[maybe_unused]] const Ray& r_in, const HitRecord& rec,
                Color& attentuation, Ray& scattered) const override {
-    auto scatter_direction = rec.normal + RandomUnitVector();
+    Vec3 scatter_direction = rec.normal + RandomUnitVector();
 
     // Catch degenerate scatter directions.
     if (scatter_direction.NearZero()) scatter_direction = rec.normal;

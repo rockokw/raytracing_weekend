@@ -134,7 +134,7 @@ inline Vec3 Reflect(const Vec3 &v, const Vec3 &n) {
 }
 
 inline Vec3 Refract(const Vec3 &uv, const Vec3 &n, double eta_i_over_eta_t) {
-  auto cos_theta = std::fmin(Dot(-uv, n), 1.0);
+  double cos_theta = std::fmin(Dot(-uv, n), 1.0);
   Vec3 r_out_perp = eta_i_over_eta_t * (uv + cos_theta * n);
   Vec3 r_out_parallel =
       -std::sqrt(std::fabs(1.0 - r_out_perp.LengthSquared())) * n;

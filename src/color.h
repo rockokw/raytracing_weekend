@@ -14,9 +14,9 @@ inline double LinearToGamma(double linear_component) {
 }
 
 void WriteColor(std::ostream &out, const Color &pixel_color) {
-  auto r = pixel_color.x();
-  auto g = pixel_color.y();
-  auto b = pixel_color.z();
+  double r = pixel_color.x();
+  double g = pixel_color.y();
+  double b = pixel_color.z();
 
   // Transform from linear to gamma space
   r = LinearToGamma(r);

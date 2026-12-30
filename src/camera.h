@@ -78,10 +78,10 @@ class Camera {
     center_ = look_from;
 
     // Viewport dimensions
-    auto theta = DegreesToRadians(vfov);
-    auto h = std::tan(theta / 2);
-    auto viewport_height = 2 * h * focus_distance;
-    auto viewport_width =
+    double theta = DegreesToRadians(vfov);
+    double h = std::tan(theta / 2);
+    double viewport_height = 2 * h * focus_distance;
+    double viewport_width =
         viewport_height * (static_cast<double>(image_width) / image_height_);
 
     // Calculate the basis vectors for the camera coordinate frame.
@@ -90,14 +90,14 @@ class Camera {
     v_ = Cross(w_, u_);
 
     // Calculate horizontal and vertical viewport vectors.
-    auto viewport_u = viewport_width * u_;    // Vector across horizontal edge
-    auto viewport_v = viewport_height * -v_;  // Vector across vertical edge
+    Vec3 viewport_u = viewport_width * u_;    // Vector across horizontal edge
+    Vec3 viewport_v = viewport_height * -v_;  // Vector across vertical edge
 
     pixel_delta_u_ = viewport_u / image_width;
     pixel_delta_v_ = viewport_v / image_height_;
 
     // Calculate viewport coordinates.
-    auto viewport_upper_left =
+    Vec3 viewport_upper_left =
         center_ - (focus_distance * w_) - viewport_u / 2 - viewport_v / 2;
     pixel00_loc_ = viewport_upper_left;
 
@@ -117,12 +117,12 @@ class Camera {
   Ray GetRay(int col, int row) const {
     // Construct a camera ray originating from the defocus disk and directed
     // at a randomly sampled point around the pixel location col, row.
-    auto offset = SampleSquare();
-    auto pixel_sample = pixel00_loc_ + ((col + offset.x()) * pixel_delta_u_) +
+    Vec3 offset = SampleSquare();
+    Vec3 pixel_sample = pixel00_loc_ + ((col + offset.x()) * pixel_delta_u_) +
                         ((row + offset.y()) * pixel_delta_v_);
 
-    auto ray_origin = (defocus_angle <= 0) ? center_ : DefocusDiskSample();
-    auto ray_direction = pixel_sample - ray_origin;
+    Vec3 ray_origin = (defocus_angle <= 0) ? center_ : DefocusDiskSample();
+    Vec3 ray_direction = pixel_sample - ray_origin;
     return Ray(ray_origin, ray_direction);
   }
 
@@ -148,7 +148,7 @@ class Camera {
     }
 
     Vec3 unit_direction = UnitVector(r.direction());
-    auto a = 0.5 * (unit_direction.y() + 1.0);
+    double a = 0.5 * (unit_direction.y() + 1.0);
 
     const Color kWhite{1.0, 1.0, 1.0};
     const Color kBlue{0.5, 0.7, 1.0};

@@ -11,19 +11,19 @@ class Sphere : public Hittable {
 
   bool Hit(const Ray& r, Interval ray_t, HitRecord& rec) const override {
     Vec3 oc = center_ - r.origin();
-    auto a = r.direction().LengthSquared();
-    auto h = Dot(r.direction(), oc);
-    auto c = oc.LengthSquared() - radius_ * radius_;
+    double a = r.direction().LengthSquared();
+    double h = Dot(r.direction(), oc);
+    double c = oc.LengthSquared() - radius_ * radius_;
 
-    auto discriminant = (h * h) - (a * c);
+    double discriminant = (h * h) - (a * c);
     if (discriminant < 0) {
       return false;
     }
 
-    auto sqrtd = std::sqrt(discriminant);
+    double sqrtd = std::sqrt(discriminant);
 
     // Find nearest root that lies in the acceptable range of t.
-    auto root = (h - sqrtd) / a;
+    double root = (h - sqrtd) / a;
     if (!ray_t.Surrounds(root)) {
       root = (h + sqrtd) / a;
       if (!ray_t.Surrounds(root)) {
